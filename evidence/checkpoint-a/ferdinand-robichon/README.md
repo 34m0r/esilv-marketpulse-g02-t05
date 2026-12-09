@@ -11,7 +11,7 @@ Status: COMPLETE
 
 - Branches: `ferdinand-robichon`, `feature/td02-market-summary`
 - Main commits:
-  - a939c99 TD02: add first/last close helpers and reusable market summary
+  - e297c3d TD02: add first/last close helpers and reusable market summary
   - d6ba77e feat(td02): add first/last close helpers and reusable market summary
   - 93d3ed3 docs(team): fix GitHub usernames and add fourth member
 
