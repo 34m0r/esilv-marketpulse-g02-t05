@@ -50,4 +50,4 @@ of the layout, and the callback now also returns its label and style.
 - 01_final_market_data.png : `python src/main.py`, provider mode `Bloomberg stage - APPROVED_SAMPLE`
 - 02_dash_dashboard.png : `python src/dashboard.py`, instrument, benchmark, period, KPI cards and base 100 chart
 - 03_final_pull_request.png : PR #10 `feature/dash-dashboard` -> `main`, merged
-- 04_reproducible_run.png : fresh `git clone`, venv, `pip install -r requirements.txt`, TD07 + TD10 checks, `python src/main.py`
+- 04_reproducible_run.png : fresh `git clone` of the final `main` (commit 033eddf) into an empty folder, new venv (Python 3.12), `pip install -r requirements.txt`, TD07 + TD10 + TD12 checks, `python src/main.py`, then `python src/dashboard.py` (Dash running on http://127.0.0.1:8050, HTTP 200). The `git clone` and `git log` lines scrolled above the visible window.
