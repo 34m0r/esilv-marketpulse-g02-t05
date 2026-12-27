@@ -1,3 +1,5 @@
+import os
+
 """MarketPulse analytics module.
 
 Pure functions implementing the MarketPulse analytical contract:
