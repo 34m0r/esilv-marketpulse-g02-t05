@@ -41,3 +41,12 @@ def test_calculate_average_close_known_value():
     ]
     resultat = calculate_average_close(prices)
     assert resultat == pytest.approx(110.333333)
+
+
+def test_calculate_period_return_unsorted_dates():
+    prices = [
+        {"date": "2026-01-04", "ticker": "AAPL", "close": 121.0},
+        {"date": "2026-01-02", "ticker": "AAPL", "close": 100.0},
+    ]
+    resultat = calculate_period_return(prices)
+    assert resultat == pytest.approx(21.0)
