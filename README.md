@@ -436,6 +436,15 @@ Target structure:
 
 
 
+## Continuous integration
+
+Two GitHub Actions workflows protect the repository:
+
+- `.github/workflows/ci.yml` runs on every pull request: `lint` (`ruff check .` and `ruff format --check .`), then `test` (`pytest -q`) once the lint is green.
+- `.github/workflows/release.yml` runs on every merge into `main`: it calls `ci.yml`, then `scripts/next_version.sh` computes the next SemVer version from the Conventional Commits since the last tag, and the `tag` job pushes an annotated tag.
+
+A pull request title starting with `feat:` creates a MINOR tag, `fix:` a PATCH tag, `feat!:` or `BREAKING CHANGE` a MAJOR tag. `docs:`, `test:`, `ci:` and `chore:` create no tag. The `main` branch is protected: a merge requires a pull request with green `lint` and `test` checks.
+
 ## Security
 
 Never commit:
