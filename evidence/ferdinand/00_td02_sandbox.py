@@ -1,40 +1,44 @@
 #!/usr/bin/env python
-# coding: utf-8
 
 # # 🐍 TD02 — Python Foundations & Data Exploration (CSV / JSON)
 # ## MarketPulse — Interactive Sandbox for TD02 ➔ `src/main.py`
-# 
+#
 # Welcome to the **preparatory exploration notebook** of **MarketPulse**!
-# 
+#
 # ---
 # ### 🎯 Objectives of this Notebook:
 # 1. **Revisit essential Python primitives & data structures**:
 #    - Native collections: `list`, `dict`, and nested dictionaries.
 #    - Control flow: loops, conditional filtering, and list comprehensions.
-#    - Function authoring: reusable pure functions, default arguments, and formatted string literals (`f-strings`).
+#    - Function authoring: reusable pure functions, default arguments, and formatted string literals
+#      (`f-strings`).
 # 2. **Deconstruct the Trading Desk Market Inputs**:
 #    - Parse metadata from `data/sample/instruments.json` using `json.load()`.
 #    - Parse time-series records from `data/sample/prices.csv` using `csv.DictReader`.
-#    - **Master the CSV Type Trap**: understand why CSV numeric values arrive as text (`str`) and perform explicit conversions (`float`).
+#    - **Master the CSV Type Trap**: understand why CSV numeric values arrive as text (`str`) and
+#      perform explicit conversions (`float`).
 # 3. **Prototype and Validate TD02 Core Logic**:
 #    - Filter observations for the primary instrument (`AAPL`) and benchmark (`SP500`).
 #    - Implement helpers `get_first_close()` and `get_last_close()`.
 #    - Implement a single, reusable `display_market_summary()`.
 # 4. **Transfer to Production**:
-#    - Validate the end-to-end prototype interactively, then transfer the code to `src/main.py` for terminal execution (`python src/main.py`).
-# 
-# > 💡 **Note on Workspace Paths**: Whether you launch this notebook from the project root or inside `notebooks/`, the initial setup cell automatically resolves the root path to locate `data/sample/` reliably.
+#    - Validate the end-to-end prototype interactively, then transfer the code to `src/main.py` for
+#      terminal execution (`python src/main.py`).
+#
+# > 💡 **Note on Workspace Paths**: Whether you launch this notebook from the project root or inside
+#   `notebooks/`, the initial setup cell automatically resolves the root path to locate
+#   `data/sample/` reliably.
 
 # ## 0. Environment Setup & Project Path Resolution
-# 
+#
 # In Python, using `pathlib.Path` ensures cross-platform compatibility (Linux, macOS, Windows).
 
 # In[ ]:
 
 
-from pathlib import Path
 import csv
 import json
+from pathlib import Path
 
 # Robust project root resolution
 CURRENT_DIR = Path.cwd()
@@ -48,19 +52,15 @@ print(f"prices.csv exists        : {(DATA_DIR / 'prices.csv').exists()}")
 
 
 # ## 1. Python Foundations Refresher: Lists, Dictionaries & Comprehensions
-# 
-# Before loading files, let's review the fundamental data structures manipulated throughout MarketPulse.
+#
+# Before loading files, let's review the fundamental data structures manipulated throughout
+# MarketPulse.
 
 # In[ ]:
 
 
 # 1.1 Dictionaries: Key-Value mappings (O(1) access)
-sample_instrument = {
-    "ticker": "AAPL",
-    "name": "Apple Inc.",
-    "currency": "USD",
-    "is_active": True
-}
+sample_instrument = {"ticker": "AAPL", "name": "Apple Inc.", "currency": "USD", "is_active": True}
 
 print("Dictionary keys   :", list(sample_instrument.keys()))
 print("Access by key     :", sample_instrument["name"])
@@ -93,9 +93,9 @@ assert aapl_rows_loop == aapl_rows_comp, "Both patterns must yield identical res
 
 
 # ## 2. Inspecting and Loading JSON (`instruments.json`)
-# 
+#
 # JSON (JavaScript Object Notation) maps naturally to Python nested dictionaries and lists.
-# 
+#
 # The trading desk stores instrument metadata in `instruments.json`.
 
 # In[ ]:
@@ -103,8 +103,9 @@ assert aapl_rows_loop == aapl_rows_comp, "Both patterns must yield identical res
 
 def load_instruments(filepath=DATA_DIR / "instruments.json"):
     """Load and parse JSON metadata file into a Python dictionary."""
-    with open(filepath, mode="r", encoding="utf-8") as file:
+    with open(filepath, encoding="utf-8") as file:
         return json.load(file)
+
 
 instruments = load_instruments()
 print("Type of loaded JSON:", type(instruments))
@@ -132,16 +133,18 @@ print(f"Market   : {benchmark['market']}")
 
 
 # ## 3. Inspecting and Loading CSV (`prices.csv`)
-# 
-# `csv.DictReader` parses CSV files and turns each line into a Python `dict`, using the header line for dictionary keys.
+#
+# `csv.DictReader` parses CSV files and turns each line into a Python `dict`, using the header line
+# for dictionary keys.
 
 # In[ ]:
 
 
 def load_prices(filepath=DATA_DIR / "prices.csv"):
     """Load market observations from CSV into a list of dictionaries."""
-    with open(filepath, mode="r", encoding="utf-8") as file:
+    with open(filepath, encoding="utf-8") as file:
         return list(csv.DictReader(file))
+
 
 prices = load_prices()
 print(f"Total records loaded : {len(prices)}")
@@ -153,9 +156,9 @@ for key, val in prices[0].items():
 
 
 # ### ⚠️ The Critical CSV Trap: Values Arrive as Text (`str`)!
-# 
+#
 # Notice that `prices[0]['close']` is the string `'250.00'`, **NOT** a float!
-# 
+#
 # Let's see what happens if we attempt mathematical operations on raw CSV values:
 
 # In[ ]:
@@ -172,9 +175,9 @@ print(f"Numerical addition   : converted_close + 10 = {converted_close + 10.0:.2
 
 
 # ## 4. Filtering Observations by Ticker
-# 
+#
 # In `prices.csv`, both `AAPL` and `SP500` rows are stored sequentially in the same file.
-# 
+#
 # We need a helper function to isolate series by their ticker symbol.
 
 # In[ ]:
@@ -183,6 +186,7 @@ print(f"Numerical addition   : converted_close + 10 = {converted_close + 10.0:.2
 def filter_prices(prices, ticker):
     """Filter observation dictionaries matching a specific ticker."""
     return [row for row in prices if row["ticker"] == ticker]
+
 
 instrument_prices = filter_prices(prices, instrument["ticker"])
 benchmark_prices = filter_prices(prices, benchmark["ticker"])
@@ -196,8 +200,9 @@ assert len(benchmark_prices) == 21, "Expected 21 observations for SP500"
 
 
 # ## 5. First & Last Close Helpers
-# 
-# We now write small, pure functions to extract the first and last closing prices with explicit conversion to `float`.
+#
+# We now write small, pure functions to extract the first and last closing prices with explicit
+# conversion to `float`.
 
 # In[ ]:
 
@@ -219,6 +224,7 @@ def get_last_close(prices):
         return 0.0
     return float(prices[-1]["close"])
 
+
 # Test on AAPL
 aapl_first = get_first_close(instrument_prices)
 aapl_last = get_last_close(instrument_prices)
@@ -237,14 +243,16 @@ assert sp_last == 6742.00, f"Expected 6742.00, got {sp_last}"
 
 
 # ## 6. Reusable Market Summary
-# 
-# Rather than writing duplicate `print` blocks for `AAPL` and `SP500`, we write a single reusable function `display_market_summary`.
-# 
+#
+# Rather than writing duplicate `print` blocks for `AAPL` and `SP500`, we write a single reusable
+# function `display_market_summary`.
+#
 # It handles:
 # - Header: `<ticker> - <name>`
 # - Observation count
 # - First and last close values formatted with 2 decimal places
-# - Optional currency label display (`show_currency=True` for instrument, `False` for benchmark index points).
+# - Optional currency label display (`show_currency=True` for instrument, `False` for benchmark
+#   index points).
 
 # In[ ]:
 
@@ -267,6 +275,7 @@ def display_market_summary(asset, prices, show_currency=True):
     print(f"First close  : {first_close:.2f}{currency_suffix}")
     print(f"Last close   : {last_close:.2f}{currency_suffix}")
 
+
 # Test display
 print("=== Test Display ===\n")
 display_market_summary(instrument, instrument_prices, show_currency=True)
@@ -275,7 +284,7 @@ display_market_summary(benchmark, benchmark_prices, show_currency=False)
 
 
 # ## 7. Complete Interactive Prototype (Target `src/main.py`)
-# 
+#
 # Here is the complete orchestrator matching the TD02 CORE definition of done.
 
 # In[ ]:
@@ -304,14 +313,15 @@ def run_td02_market_snapshot():
     print("Benchmark")
     display_market_summary(benchmark, benchmark_prices, show_currency=False)
 
+
 # Execute full simulation
 run_td02_market_snapshot()
 
 
 # ## 8. 🚀 Next Step: Exporting Your Validated Code to `src/main.py`
-# 
+#
 # Now that all functions and outputs are validated interactively in this notebook:
-# 
+#
 # 1. Open **`src/main.py`** in your editor.
 # 2. Add the two helper functions:
 #    - `get_first_close(prices)`
@@ -324,5 +334,5 @@ run_td02_market_snapshot()
 #    python src/main.py
 #    ```
 # 6. Check off the **CORE Definition of Done** in `docs/labs/TD02_PYTHON_CSV_JSON.md`.
-# 
+#
 # Congratulations! You are now ready for **TD03 (Git Local Workflow)**!
