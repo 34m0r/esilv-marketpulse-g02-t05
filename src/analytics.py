@@ -65,8 +65,9 @@ def calculate_period_return(prices):
     if not prices:
         raise ValueError("Cannot compute return on an empty series.")
 
-    first_close = float(prices[0]["close"])
-    last_close = float(prices[-1]["close"])
+    ordered = sorted(prices, key=lambda row: row["date"])
+    first_close = float(ordered[0]["close"])
+    last_close = float(ordered[-1]["close"])
 
     if first_close == 0.0:
         raise ZeroDivisionError("Initial price cannot be zero.")
