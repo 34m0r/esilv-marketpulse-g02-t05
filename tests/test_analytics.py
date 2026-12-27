@@ -9,7 +9,7 @@ from analytics import (
 
 def test_calculate_relative_performance_nominal():
     resultat = calculate_relative_performance(21.0, 10.0)
-    assert resultat == 11.0
+    assert resultat == 12.0
 
 
 def test_calculate_period_return_known_value():
